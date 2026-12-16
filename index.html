@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KasRahasia — Private Arisan & Community Fund on AnomaPay</title>
+<meta name="description" content="KasRahasia makes rotating savings (arisan) and community funds private by default: aggregate pot visible to everyone, individual contributions shielded with AnomaPay.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="badge">BNB Chain Privacy Hackathon · AnomaPay track · Interactive demo</div>
+    <h1>KasRahasia</h1>
+    <p class="tagline">The community cash box everyone can verify —<br>without anyone seeing who paid what.</p>
+    <p class="sub">Arisan (rotating savings) and neighborhood funds in Indonesia run on notebooks and WhatsApp screenshots. Balances are disputed, and who paid late is public shaming. KasRahasia keeps the <strong>pot total public</strong> and each <strong>contribution private</strong>, using AnomaPay shielded transfers on BNB Chain.</p>
+    <div class="cta">
+      <a class="btn" href="#demo">Try the live demo ↓</a>
+      <a class="btn ghost" href="#how">How privacy works</a>
+    </div>
+    <p class="note">⚠️ Honest label: this page is a working front-end simulation. The AnomaPay layer is a mock adapter (see README) because live Anoma Pay backend access requires Heliax-issued credentials. No real funds, no wallet connection.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="demo" class="card">
+  <h2>Live demo — Arisan RT 22, Round 3</h2>
+  <div class="stats">
+    <div class="stat"><span>Pot (public aggregate)</span><strong id="pot">Rp0</strong></div>
+    <div class="stat"><span>Members paid</span><strong id="paidCount">0 / 5</strong></div>
+    <div class="stat"><span>Next winner</span><strong id="nextWinner">—</strong></div>
+    <div class="stat"><span>Round</span><strong id="round">3</strong></div>
+  </div>
+
+  <div class="toggleRow">
+    <span>What the public sees:</span>
+    <button id="modePublic" class="chip active">🌐 Public chain view</button>
+    <button id="modePrivate" class="chip">🔒 KasRahasia (AnomaPay)</button>
+  </div>
+
+  <h3>Members</h3>
+  <ul id="members" class="members"></ul>
+
+  <h3>Contribute privately</h3>
+  <form id="contributeForm" class="form">
+    <label>I am
+      <select id="who"></select>
+    </label>
+    <label>Amount (Rp)
+      <input id="amount" type="number" min="1000" step="1000" value="100000" required>
+    </label>
+    <button class="btn" type="submit">Send shielded contribution</button>
+  </form>
+  <p id="msg" class="msg" role="status"></p>
+
+  <div class="actions">
+    <button id="payoutBtn" class="btn secondary" disabled>Pay rotation winner (needs all 5 paid)</button>
+    <button id="resetBtn" class="btn ghost dark">Reset demo</button>
+  </div>
+
+  <h3>Ledger</h3>
+  <table class="ledger">
+    <thead><tr><th>Event</th><th>From</th><th>Amount</th><th>Proof</th></tr></thead>
+    <tbody id="ledgerBody"></tbody>
+  </table>
+</section>
+
+<section id="how" class="card">
+  <h2>What stays private, who sees what, how rules are verified</h2>
+  <div class="grid">
+    <div><h3>🔒 Private</h3><p>Each member's contribution amount and timing, sent as a shielded AnomaPay transfer to the fund's Pay Address. No public link between a wallet and "paid late / paid less".</p></div>
+    <div><h3>👀 Public</h3><p>Only aggregates: total pot, count of members paid, current round, and the rotation winner. Enough for the whole neighborhood to verify the fund is healthy.</p></div>
+    <div><h3>✅ Verifiable rules</h3><p>Payout unlocks only when paid-count = member-count. Rotation order is fixed at round 1 and each member wins exactly once per cycle. The treasurer cannot pay early or skip anyone — the rule is in code, not in a notebook.</p></div>
+  </div>
+  <h3>Architecture</h3>
+  <pre class="arch">Member phone ──shielded transfer──▶ AnomaPay (BSC)
+                                        │  Pay Address of the fund
+                                        ▼
+                              KasRahasia adapter
+                              (mock in this demo;
+                               @anomaorg/anoma-app-sdk
+                               in production)
+                                        │
+                                        ▼
+                        Aggregate-only public dashboard
+                        pot · paid count · round · winner</pre>
+  <p>Production path: replace <code>MockAnomaPayAdapter</code> in <code>app.js</code> with the Anoma App SDK (<code>createUserKeyring</code>, <code>encodePayAddress</code>, shielded mint/transfer/burn on BSC, which is in <code>allSupportedChains</code>). The UI and fund rules stay identical.</p>
+</section>
+
+<section class="card">
+  <h2>Who is this for?</h2>
+  <p>Millions of Indonesian arisan groups, RT/RW neighborhood funds, co-ops, and UMKM teams already pool money monthly. Today the ledger is a photo in a WhatsApp group. KasRahasia gives them bank-grade privacy with village-grade simplicity: one link, big buttons, works on a cheap phone, no seed phrase to lose (passkey keyring in production).</p>
+  <ul>
+    <li><strong>No public shaming</strong> — late or smaller contributions stay between member and fund.</li>
+    <li><strong>No treasurer disputes</strong> — aggregates are verifiable by everyone, always.</li>
+    <li><strong>Privacy made easy</strong> — members never see the words "shielded pool" or "zero knowledge"; they tap "Send" and see a checkmark.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>KasRahasia · Built for the BNB Chain Privacy Hackathon, AnomaPay track · Demo simulation — no real funds move on this page.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
